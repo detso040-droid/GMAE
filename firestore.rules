@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // typeracer_rooms Rules
+    match /typeracer_rooms/{roomId} {
+      allow read: if true;
+      allow create: if isValidId(roomId) && isValidRoom(request.resource.data);
+      allow update: if isValidRoom(request.resource.data);
+      allow delete: if false; // Rooms are not deleted by clients
+    }
+
+    // typeracer_scores Rules
+    match /typeracer_scores/{scoreId} {
+      allow read: if true;
+      allow create: if isValidScore(request.resource.data);
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // typeracer_players Rules
+    match /typeracer_players/{playerId} {
+      allow read: if true;
+      allow create, update: if isValidId(playerId) && isValidPlayer(request.resource.data);
+      allow delete: if false;
+    }
+
+    function isValidRoom(data) {
+      return data.keys().hasAll(['id', 'status', 'text', 'createdAt', 'players'])
+          && data.id is string
+          && data.status is string
+          && (data.status == 'waiting' || data.status == 'starting' || data.status == 'active' || data.status == 'finished')
+          && data.text is string
+          && data.text.size() <= 2000
+          && data.players is map;
+    }
+
+    function isValidScore(data) {
+      return data.keys().hasAll(['name', 'wpm', 'accuracy', 'createdAt'])
+          && data.name is string
+          && data.name.size() <= 100
+          && data.wpm is number
+          && data.accuracy is number;
+    }
+
+    function isValidPlayer(data) {
+      return data.keys().hasAll(['id', 'name', 'lastActive', 'vehicle'])
+          && data.id is string
+          && data.name is string
+          && data.name.size() <= 100
+          && data.lastActive is int
+          && data.vehicle is string;
+    }
+  }
+}

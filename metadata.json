@@ -1,0 +1,6 @@
+{
+  "name": "Typeracer",
+  "description": "A high-speed multiplayer typing game with custom vehicle racers, real-time Firestore sync, and competitive leaderboards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

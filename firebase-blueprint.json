@@ -1,0 +1,99 @@
+{
+  "entities": {
+    "Room": {
+      "title": "Room",
+      "description": "A multiplayer game room for Typeracer",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Room code"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "starting", "active", "finished"],
+          "description": "Current state of the game"
+        },
+        "text": {
+          "type": "string",
+          "description": "The phrase/text to type"
+        },
+        "createdAt": {
+          "type": "integer",
+          "description": "Timestamp when the room was created"
+        },
+        "players": {
+          "type": "object",
+          "description": "Map of player ID to their progress and state"
+        },
+        "startTime": {
+          "type": "integer",
+          "description": "Timestamp when the active countdown or game starts"
+        }
+      },
+      "required": ["id", "status", "text", "createdAt", "players"]
+    },
+    "Score": {
+      "title": "Score",
+      "description": "A high score entry on the global leaderboard",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The player's nickname"
+        },
+        "wpm": {
+          "type": "number",
+          "description": "Words per minute typed"
+        },
+        "accuracy": {
+          "type": "number",
+          "description": "Typing accuracy percentage"
+        },
+        "createdAt": {
+          "type": "object",
+          "description": "Server timestamp of score entry"
+        }
+      },
+      "required": ["name", "wpm", "accuracy", "createdAt"]
+    },
+    "Player": {
+      "title": "Player",
+      "description": "An online/active player status",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Player unique ID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Player's nickname"
+        },
+        "lastActive": {
+          "type": "integer",
+          "description": "Timestamp when the player was last active"
+        },
+        "vehicle": {
+          "type": "string",
+          "description": "The type of vehicle selected"
+        }
+      },
+      "required": ["id", "name", "lastActive", "vehicle"]
+    }
+  },
+  "firestore": {
+    "typeracer_rooms/{roomId}": {
+      "schema": "Room",
+      "description": "Multiplayer game room documents"
+    },
+    "typeracer_scores/{scoreId}": {
+      "schema": "Score",
+      "description": "Leaderboard score documents"
+    },
+    "typeracer_players/{playerId}": {
+      "schema": "Player",
+      "description": "Active players document"
+    }
+  }
+}
